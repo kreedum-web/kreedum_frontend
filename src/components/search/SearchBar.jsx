@@ -14,6 +14,22 @@ const PLACEHOLDERS = [
   "Search sports equipment...",
 ];
 
+// Suggestions already fetched in this visit, by what was typed: typing
+// "tread", deleting a letter and typing it again asks the server only once.
+// Kept for 2 minutes, at most 50 words.
+const SUGGESTION_CACHE = new Map();
+const SUGGESTION_TTL_MS = 2 * 60 * 1000;
+
+function cachedSuggestions(keyword) {
+  const hit = SUGGESTION_CACHE.get(keyword);
+  return hit && Date.now() - hit.at < SUGGESTION_TTL_MS ? hit.suggestions : null;
+}
+
+function rememberSuggestions(keyword, suggestions) {
+  if (SUGGESTION_CACHE.size >= 50) SUGGESTION_CACHE.delete(SUGGESTION_CACHE.keys().next().value);
+  SUGGESTION_CACHE.set(keyword, { at: Date.now(), suggestions });
+}
+
 export default function SearchBar({ className = "" }) {
   const navigate = useNavigate();
   const wrapperRef = useRef(null);
@@ -80,7 +96,7 @@ export default function SearchBar({ className = "" }) {
 
   // Fetch product suggestions
   useEffect(() => {
-    const keyword = query.trim();
+    const keyword = query.trim().toLowerCase();
 
     if (keyword.length < 2) {
       setSuggestions([]);
@@ -89,8 +105,17 @@ export default function SearchBar({ className = "" }) {
       return;
     }
 
+    const known = cachedSuggestions(keyword);
+    if (known) {
+      setSuggestions(known);
+      setLoading(false);
+      setError("");
+      return;
+    }
+
     let cancelled = false;
 
+    // Wait until they pause typing (350 ms) before asking the server.
     const timer = setTimeout(async () => {
       setLoading(true);
       setError("");
@@ -101,9 +126,9 @@ export default function SearchBar({ className = "" }) {
 
         if (cancelled) return;
 
-        setSuggestions(
-          response?.data?.suggestions || []
-        );
+        const found = response?.data?.suggestions || [];
+        rememberSuggestions(keyword, found);
+        setSuggestions(found);
       } catch (err) {
         if (cancelled) return;
 
@@ -115,7 +140,7 @@ export default function SearchBar({ className = "" }) {
       } finally {
         if (!cancelled) setLoading(false);
       }
-    }, 300);
+    }, 350);
 
     return () => {
       cancelled = true;

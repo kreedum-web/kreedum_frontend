@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {  X } from "lucide-react";
 
 import { authService } from "@/api";
@@ -41,40 +41,47 @@ export default function BirthdayPopup() {
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
+  // The customer's details were just checked with the server when the site
+  // opened (AuthContext). Use those: ask the server again only if they don't
+  // say anything about a birthday (e.g. right after signing in), and only
+  // once per customer. (This used to ask on every page load, sometimes twice.)
+  const checkedFor = useRef(null);
+  const userId = user?.id ?? user?._id ?? user?.email ?? null;
+  const knowsBirthday = Boolean(user) && Object.prototype.hasOwnProperty.call(user, "birthday");
+
   useEffect(() => {
     let active = true;
     let timer;
 
     async function checkBirthday() {
-      setProfileChecked(false);
       setOpen(false);
       setError("");
 
-      if (authLoading || !isAuthenticated || !token || user?.role === "admin") {
+      if (authLoading || !isAuthenticated || !token || !userId || user?.role === "admin") {
         if (active) setProfileChecked(true);
         return;
       }
 
       const snoozeKey = getSnoozeKey(user);
-      const dismissedUntil = snoozeKey
-        ? Number(localStorage.getItem(snoozeKey) || 0)
-        : 0;
+      const dismissedUntil = snoozeKey ? Number(localStorage.getItem(snoozeKey) || 0) : 0;
 
       try {
-        const response = await authService.getCurrentUser();
-        const profile = responseData(response);
-        if (!active) return;
+        let birthdayValue = user?.birthday;
+        if (!knowsBirthday) {
+          if (checkedFor.current === userId) return;
+          checkedFor.current = userId;
+          const profile = responseData(await authService.getCurrentUser());
+          if (!active) return;
+          setUser?.((current) => ({ ...(current || {}), ...profile }));
+          birthdayValue = profile.birthday;
+        }
 
-        setUser?.({ ...user, ...profile });
+        if (birthdayValue || dismissedUntil > Date.now()) return;
 
-        if (profile.birthday || dismissedUntil > Date.now()) return;
-
-// Wait 5 seconds before showing the popup
-timer = setTimeout(() => {
-  if (active) {
-    setOpen(true);
-  }
-}, 5000);
+        // Wait 5 seconds before showing the popup
+        timer = setTimeout(() => {
+          if (active) setOpen(true);
+        }, 5000);
       } catch (requestError) {
         // Do not show the prompt unless the authenticated profile was checked.
         console.error("Could not check customer birthday.", requestError);
@@ -85,10 +92,11 @@ timer = setTimeout(() => {
 
     checkBirthday();
     return () => {
-  active = false;
-  clearTimeout(timer);
-};
-  }, [authLoading, isAuthenticated, token, user?.id, user?._id, user?.email, user?.role, setUser]);
+      active = false;
+      clearTimeout(timer);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authLoading, isAuthenticated, token, userId, user?.role, user?.birthday, knowsBirthday, setUser]);
 
   function dismiss() {
     const key = getSnoozeKey(user);
