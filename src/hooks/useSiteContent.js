@@ -21,6 +21,8 @@ export function useSiteContent() {
     announcements: Array.isArray(data.announcements) ? data.announcements : null,
     leaders: Array.isArray(data.leaders) ? data.leaders : null,
     clients: Array.isArray(data.clients) ? data.clients : null,
+    // Phone, WhatsApp, email, address, stores, social links (see config/contact.js).
+    contact: data.contact && typeof data.contact === "object" ? data.contact : null,
     isLoading: query.isLoading,
   };
 }

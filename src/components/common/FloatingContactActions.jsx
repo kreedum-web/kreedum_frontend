@@ -8,12 +8,13 @@ import { COLORS } from "@/config/theme";
 import { logWhatsapp } from "@/utils/enquiryLog";
 import { orderSupportMessage } from "@/utils/orderSupport";
 
-const WHATSAPP_NUMBER = "917570002458";
-const CALL_NUMBER = "+917570002458";
+import { useContact, whatsappLink } from "@/config/contact";
 
 const getResponseData = (response) => response?.data?.data;
 
 export default function FloatingContactActions() {
+  // Phone / WhatsApp set in the admin (Website content › Contact details).
+  const contact = useContact();
   // Product page
   const productMatch = useMatch("/products/:slug");
   const slug = productMatch?.params?.slug;
@@ -77,7 +78,7 @@ export default function FloatingContactActions() {
     : productMessage;
 
   const whatsappUrl =
-    `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+    whatsappLink(message);
 
   return (
     <div
@@ -106,7 +107,7 @@ export default function FloatingContactActions() {
       </a>
 
       <a
-        href={`tel:${CALL_NUMBER}`}
+        href={`tel:${contact.phoneTel}`}
         aria-label="Call Kreedum Sports"
         title="Call Kreedum Sports"
         className="group flex h-12 w-12 items-center justify-center rounded-full text-white shadow-lg transition-transform duration-200 hover:scale-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 sm:h-14 sm:w-14"

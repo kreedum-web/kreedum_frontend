@@ -6,7 +6,7 @@ import Dropdown from "@/components/common/Dropdown";
 import { useAuth } from "@/contexts/AuthContext";
 import { POPUP_INPUT, POPUP_LABEL, PopupFieldError } from "@/components/common/FormPopup";
 
-const WHATSAPP = "917570002458";
+import { whatsappLink } from "@/config/contact";
 
 const ENQUIRY_TYPES = [
   "Sports equipment",
@@ -53,7 +53,7 @@ export default function ContactForm({ onClose }) {
       .filter(Boolean)
       .join("\n");
 
-  const openWhatsApp = () => window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text())}`, "_blank", "noopener,noreferrer");
+  const openWhatsApp = () => window.open(whatsappLink(text()), "_blank", "noopener,noreferrer");
 
   function handleSubmit(event) {
     event.preventDefault();

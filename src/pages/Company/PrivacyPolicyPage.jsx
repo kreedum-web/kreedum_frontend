@@ -1,5 +1,6 @@
 
 import InnerPageHeader from "@/components/layout/InnerPageHeader";
+import { useContactText } from "@/config/contact";
 
 const sections = [
   {
@@ -126,6 +127,8 @@ const sections = [
 ];
 
 function PolicySection({ section }) {
+  // Email / phone as set in the admin (Website content › Contact details).
+  const fix = useContactText();
   return (
     <section className="border-b border-slate-200 py-7 last:border-b-0">
       <h2 className="text-lg font-bold tracking-tight text-[#0E1A3D] md:text-xl">
@@ -134,13 +137,13 @@ function PolicySection({ section }) {
 
       <div className="mt-3 space-y-3 text-sm leading-7 text-slate-600 md:text-base">
         {section.paragraphs?.map((paragraph) => (
-          <p key={paragraph}>{paragraph}</p>
+          <p key={paragraph}>{fix(paragraph)}</p>
         ))}
 
         {section.bullets && (
           <ul className="list-disc space-y-2 pl-6 marker:text-[#2C62E0]">
             {section.bullets.map((bullet) => (
-              <li key={bullet}>{bullet}</li>
+              <li key={bullet}>{fix(bullet)}</li>
             ))}
           </ul>
         )}

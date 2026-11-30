@@ -1,9 +1,14 @@
 import { SOCIAL_LINKS } from "@/data/socialLinks";
+import { useContact } from "@/config/contact";
 
+/** Social icons; links set in the admin (Website content › Contact details). An empty link hides its icon. */
 export default function SocialLinks() {
+  const { social = {} } = useContact();
+  const links = SOCIAL_LINKS.map((link) => ({ ...link, href: social[link.key] ?? link.href })).filter((link) => link.href);
+  if (!links.length) return null;
   return (
     <div className="mt-5 flex items-center gap-3">
-      {SOCIAL_LINKS.map(({ name, href, path }) => (
+      {links.map(({ name, href, path }) => (
         <a
           key={name}
           href={href}

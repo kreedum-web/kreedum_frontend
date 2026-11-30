@@ -9,30 +9,11 @@ import {
 import InnerPageHeader from "@/components/layout/InnerPageHeader";
 import { useEnquiry } from "@/contexts/EnquiryContext";
 import { logWhatsapp } from "@/utils/enquiryLog";
+import { useContact, whatsappLink } from "@/config/contact";
 
-const stores = [
-  {
-    name: "Kreedum International Pvt. Ltd.",
-    category: "Fitness machines · Play courts · Sports infrastructure",
-    address:
-      "Upper ground floor, Krishna Plaza, Nazirabad Road, Aminabad, Lucknow - 226018",
-    phone: "+91 75700 02458",
-    telephone: "+917570002458",
-    map: "https://www.google.com/maps/search/?api=1&query=Krishna%20Plaza%20Nazirabad%20Road%20Aminabad%20Lucknow%20226018",
-  },
-  {
-    name: "Sports Line",
-    category: "Sports goods · Clothing · Footwear",
-    address:
-      "Upper ground floor, Lucknow Plaza, Nazirabad Road, Aminabad, Lucknow - 226018",
-    phone: "+91 80819 79754",
-    telephone: "+918081979754",
-    map: "https://www.google.com/maps/search/?api=1&query=Lucknow%20Plaza%20Nazirabad%20Road%20Aminabad%20Lucknow%20226018",
-  },
-];
-
-const EMAIL = "kreedumsports.official@gmail.com";
-const WHATSAPP = "917570002458";
+// Stores, phone, email and WhatsApp: set in the admin (Website content ›
+// Contact details), see config/contact.js.
+const COUNT_WORDS = ["", "One", "Two", "Three", "Four", "Five", "Six"];
 
 function StoreCard({ store }) {
   return (
@@ -45,30 +26,26 @@ function StoreCard({ store }) {
         {store.name}
       </h2>
 
-      <p className="mt-2 text-sm font-medium text-[#2C62E0]">
-        {store.category}
-      </p>
+      {store.category && (
+        <p className="mt-2 text-sm font-medium text-[#2C62E0]">{store.category}</p>
+      )}
 
       <p className="mt-4 flex-1 text-sm leading-6 text-slate-600">
         {store.address}
       </p>
 
       <a
-        href={`tel:${store.telephone}`}
+        href={`tel:${store.phoneTel}`}
         className="mt-4 flex items-center gap-2 text-sm font-semibold text-[#0E1A3D] hover:text-[#2C62E0]"
       >
         <Phone size={17} />
         {store.phone}
       </a>
 
-      <p className="mt-3 text-xs leading-5 text-slate-500">
-        Monday–Sunday: 10:30 AM–9:00 PM
-        <br />
-        Thursday: till 7:00 PM
-      </p>
+      {store.hours && <p className="mt-3 whitespace-pre-line text-xs leading-5 text-slate-500">{store.hours}</p>}
 
       <a
-        href={store.map}
+        href={store.mapsUrl}
         target="_blank"
         rel="noopener noreferrer"
         className="mt-6 inline-flex items-center justify-center gap-2 rounded-xl bg-[#2C62E0] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#1F49B8]"
@@ -81,6 +58,8 @@ function StoreCard({ store }) {
 
 export default function ContactPage() {
   const { openEnquiry } = useEnquiry();
+  const contact = useContact();
+  const stores = contact.stores || [];
 
   return (
     <main className="min-h-screen bg-[#F6F8FC] pb-16">
@@ -101,15 +80,18 @@ export default function ContactPage() {
           </p>
 
           <h2 className="mt-2 text-2xl font-bold text-[#0E1A3D] sm:text-3xl">
-            Two stores. One destination for sport.
+            {stores.length > 1
+              ? `${COUNT_WORDS[stores.length] || stores.length} stores. One destination for sport.`
+              : "One destination for sport."}
           </h2>
 
           <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600">
-            Find us in Aminabad, Lucknow. Choose a store below to view
-            its address, call the store or open directions.
+            {stores.length > 1
+              ? "Choose a store below to view its address, call the store or open directions."
+              : "View our address, call us or open directions."}
           </p>
 
-          <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
+          <div className={`mt-6 grid grid-cols-1 gap-5 ${stores.length > 1 ? "md:grid-cols-2" : "max-w-xl"}`}>
             {stores.map((store) => (
               <StoreCard key={store.name} store={store} />
             ))}
@@ -133,29 +115,29 @@ export default function ContactPage() {
 
             <div className="mt-7 space-y-6">
               <a
-                href="tel:+917570002458"
+                href={`tel:${contact.phoneTel}`}
                 className="flex items-start gap-3 text-sm hover:text-[#8FADFF]"
               >
                 <Phone size={19} className="mt-0.5 shrink-0 text-[#8FADFF]" />
                 <span>
                   <span className="block text-white/50">Call our main store</span>
-                  <span className="mt-1 block font-semibold">+91 75700 02458</span>
+                  <span className="mt-1 block font-semibold">{contact.phone}</span>
                 </span>
               </a>
 
               <a
-                href={`mailto:${EMAIL}`}
+                href={`mailto:${contact.email}`}
                 className="flex items-start gap-3 text-sm hover:text-[#8FADFF]"
               >
                 <Mail size={19} className="mt-0.5 shrink-0 text-[#8FADFF]" />
                 <span>
                   <span className="block text-white/50">Email us</span>
-                  <span className="mt-1 block font-semibold">{EMAIL}</span>
+                  <span className="mt-1 block font-semibold">{contact.email}</span>
                 </span>
               </a>
 
               <a
-                href={`https://wa.me/${WHATSAPP}`}
+                href={whatsappLink()}
                 onClick={() => logWhatsapp("contact-page")}
                 target="_blank"
                 rel="noopener noreferrer"

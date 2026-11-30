@@ -3,7 +3,7 @@ import { useLocation } from "react-router-dom";
 import { CheckCircle2, FileText, MessageCircle, Phone } from "lucide-react";
 
 import InnerPageHeader from "@/components/layout/InnerPageHeader";
-import { PHONE_DISPLAY, PHONE_TEL, whatsappLink } from "@/config/contact";
+import { useContact, whatsappLink } from "@/config/contact";
 import { useEnquiry } from "@/contexts/EnquiryContext";
 import { logWhatsapp } from "@/utils/enquiryLog";
 import { ENQUIRY_HIGHLIGHTS } from "@/data/bulkEnquiryOptions";
@@ -15,6 +15,7 @@ import { ENQUIRY_HIGHLIGHTS } from "@/data/bulkEnquiryOptions";
  * The site's own "Bulk Enquiry" buttons open the popup on the page you're on.
  */
 export default function BulkEnquiryPage() {
+  const contact = useContact();
   const location = useLocation();
   const { openEnquiry } = useEnquiry();
   const from = location.state?.from || "/bulk-enquiry";
@@ -67,8 +68,8 @@ export default function BulkEnquiryPage() {
             <p className="text-sm font-semibold text-[#0E1A3D]">Prefer to talk?</p>
             <p className="mt-1 text-sm text-slate-500">Call or WhatsApp our team.</p>
             <div className="mt-4 flex flex-col gap-2.5">
-              <a href={`tel:${PHONE_TEL}`} className="inline-flex items-center gap-2.5 rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-[#0E1A3D] hover:border-[#2C62E0] hover:text-[#2C62E0]">
-                <Phone size={17} /> {PHONE_DISPLAY}
+              <a href={`tel:${contact.phoneTel}`} className="inline-flex items-center gap-2.5 rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-[#0E1A3D] hover:border-[#2C62E0] hover:text-[#2C62E0]">
+                <Phone size={17} /> {contact.phone}
               </a>
               <a
                 href={whatsappLink("Hi Kreedum, I have a Bulk Order Enquiry.")}

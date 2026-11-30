@@ -20,7 +20,7 @@ import {
 import { orderService, paymentService } from "@/api";
 import { payForOrder } from "@/utils/cashfreeCheckout";
 import { paymentMethodLabel, statusClasses, statusLabel } from "@/utils/orderStatus";
-import { PHONE_DISPLAY, PHONE_TEL, whatsappLink } from "@/config/contact";
+import { useContact, whatsappLink } from "@/config/contact";
 import { logWhatsapp } from "@/utils/enquiryLog";
 import { orderSupportMessage } from "@/utils/orderSupport";
 import { useAuth } from "@/contexts/AuthContext";
@@ -62,6 +62,7 @@ const StatusBadge = ({ status, kind = "order" }) => (
 );
 
 export default function OrderDetailsPage() {
+  const contact = useContact();
   const { orderId } = useParams();
   const { isAuthenticated, loading: authLoading } = useAuth();
   const queryClient = useQueryClient();
@@ -478,11 +479,11 @@ export default function OrderDetailsPage() {
                   Chat on WhatsApp
                 </a>
                 <a
-                  href={`tel:${PHONE_TEL}`}
+                  href={`tel:${contact.phoneTel}`}
                   className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-[#0E1A3D] hover:bg-slate-50"
                 >
                   <Phone size={17} />
-                  Call {PHONE_DISPLAY}
+                  Call {contact.phone}
                 </a>
               </div>
             </div>

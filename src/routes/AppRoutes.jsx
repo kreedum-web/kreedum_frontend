@@ -13,6 +13,7 @@ import PageViewTracker from "@/components/layout/PageViewTracker";
 import ProductDetailPage from "@/pages/ProductDetail/ProductDetailPage";
 import SearchResultsPage from "@/pages/Search/SearchResultsPage";
 import FloatingContactActions from "@/components/common/FloatingContactActions";
+import ContactSync from "@/components/common/ContactSync";
 import CartPage from "@/pages/Cart/CartPage";
 import WishlistPage from "@/pages/Wishlist/WishlistPage";
 import CheckoutPage from "@/pages/Checkout/CheckoutPage";
@@ -38,6 +39,7 @@ export default function AppRoutes() {
     <>
     <ScrollToTop />
     <PageViewTracker />
+      <ContactSync />
       <FloatingContactActions />
     <Routes>
       <Route element={<MainLayout />}>

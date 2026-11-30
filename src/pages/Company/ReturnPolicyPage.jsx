@@ -1,5 +1,6 @@
 import InnerPageHeader from "@/components/layout/InnerPageHeader";
 import { Link } from "react-router-dom";
+import { useContact } from "@/config/contact";
 
 const sections = [
   {
@@ -124,6 +125,7 @@ const sections = [
 ];
 
 export default function ReturnPolicyPage() {
+  const contact = useContact();
   return (
     <main className="min-h-screen bg-white">
       <InnerPageHeader
@@ -167,24 +169,23 @@ export default function ReturnPolicyPage() {
             <p>
               <strong>Email:</strong>{" "}
               <a
-                href="mailto:kreedumsports.official@gmail.com"
+                href={`mailto:${contact.email}`}
                 className="text-[#2C62E0] hover:underline"
               >
-                kreedumsports.official@gmail.com
+                {contact.email}
               </a>
             </p>
             <p>
               <strong>Phone:</strong>{" "}
               <a
-                href="tel:+917570002458"
+                href={`tel:${contact.phoneTel}`}
                 className="text-[#2C62E0] hover:underline"
               >
-                +91 75700 02458
+                {contact.phone}
               </a>
             </p>
             <p>
-              <strong>Address:</strong> Upper Ground Floor, Krishna Plaza,
-              Nazirabad Road, Aminabad, Lucknow, Uttar Pradesh 226018, India.
+              <strong>Address:</strong> {contact.address}
             </p>
           </div>
 

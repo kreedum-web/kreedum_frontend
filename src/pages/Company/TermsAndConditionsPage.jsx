@@ -1,6 +1,7 @@
 
 import InnerPageHeader from "@/components/layout/InnerPageHeader";
 import { Link } from "react-router-dom";
+import { useContactText } from "@/config/contact";
 
 const sections = [
   {
@@ -127,6 +128,8 @@ const sections = [
 ];
 
 function TermsSection({ section }) {
+  // Email / phone as set in the admin (Website content › Contact details).
+  const fix = useContactText();
   return (
     <section className="border-b border-slate-200 py-7 last:border-b-0">
       <h2 className="text-lg font-bold tracking-tight text-[#0E1A3D] md:text-xl">
@@ -134,7 +137,7 @@ function TermsSection({ section }) {
       </h2>
       <div className="mt-3 space-y-3 text-sm leading-7 text-slate-600 md:text-base">
         {section.paragraphs.map((paragraph) => (
-          <p key={paragraph}>{paragraph}</p>
+          <p key={paragraph}>{fix(paragraph)}</p>
         ))}
       </div>
     </section>

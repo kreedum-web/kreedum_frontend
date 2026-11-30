@@ -1,8 +1,8 @@
 import { Link } from "react-router-dom";
-import { ArrowUpRight, Headset, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { ArrowUpRight, Clock, Headset, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 
 import { COLORS } from "@/config/theme";
-import { ADDRESS, EMAIL, MAPS_URL, PHONE_DISPLAY, PHONE_TEL, whatsappLink } from "@/config/contact";
+import { useContact, whatsappLink } from "@/config/contact";
 import logo from "@/assets/logo.png";
 import SocialLinks from "@/components/common/SocialLinks";
 import { logWhatsapp } from "@/utils/enquiryLog";
@@ -52,6 +52,7 @@ function LinkList({ links }) {
 }
 
 export default function Footer() {
+  const contact = useContact();
   return (
     <footer style={{ backgroundColor: COLORS.navy, fontFamily: '"Manrope", sans-serif' }}>
       <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-10 px-6 pb-10 pt-14 md:grid-cols-4">
@@ -80,13 +81,13 @@ export default function Footer() {
         <div>
           <Heading>Customer care</Heading>
           <a
-            href={`tel:${PHONE_TEL}`}
+            href={`tel:${contact.phoneTel}`}
             className="mb-4 flex items-center gap-2.5 rounded-xl bg-white/5 px-3 py-2.5 ring-1 ring-white/10 transition-colors hover:bg-white/10"
           >
             <Headset size={20} className="shrink-0 text-[#8FADFF]" />
             <span className="min-w-0">
               <span className="block text-[11px] text-white/50">Call us</span>
-              <span className="block whitespace-nowrap text-sm font-bold text-white">{PHONE_DISPLAY}</span>
+              <span className="block whitespace-nowrap text-sm font-bold text-white">{contact.phone}</span>
             </span>
           </a>
           <LinkList links={CARE_LINKS} />
@@ -98,14 +99,14 @@ export default function Footer() {
           <ul className="space-y-4 text-sm text-white/65">
             <li className="flex items-start gap-3">
               <MapPin size={17} className="mt-0.5 shrink-0 text-[#8FADFF]" />
-              <a href={MAPS_URL} target="_blank" rel="noopener noreferrer" className="hover:text-white">
-                {ADDRESS}
+              <a href={contact.mapsUrl} target="_blank" rel="noopener noreferrer" className="hover:text-white">
+                {contact.address}
               </a>
             </li>
             <li className="flex items-center gap-3">
               <Phone size={17} className="shrink-0 text-[#8FADFF]" />
-              <a href={`tel:${PHONE_TEL}`} className="hover:text-white">
-                {PHONE_DISPLAY}
+              <a href={`tel:${contact.phoneTel}`} className="hover:text-white">
+                {contact.phone}
               </a>
             </li>
             <li className="flex items-center gap-3">
@@ -114,15 +115,21 @@ export default function Footer() {
                 WhatsApp us
               </a>
             </li>
+            {contact.hours && (
+              <li className="flex items-center gap-3">
+                <Clock size={17} className="shrink-0 text-[#8FADFF]" />
+                <span>{contact.hours}</span>
+              </li>
+            )}
             <li className="flex items-center gap-3">
               <Mail size={17} className="shrink-0 text-[#8FADFF]" />
-              <a href={`mailto:${EMAIL}`} className="break-all hover:text-white">
-                {EMAIL}
+              <a href={`mailto:${contact.email}`} className="break-all hover:text-white">
+                {contact.email}
               </a>
             </li>
           </ul>
           <a
-            href={MAPS_URL}
+            href={contact.mapsUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#2C62E0] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#1F49B8]"
