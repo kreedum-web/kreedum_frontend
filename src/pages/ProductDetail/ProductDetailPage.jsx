@@ -1,6 +1,7 @@
 import { useSignIn } from "@/contexts/SignInContext";
 import { isPriceOnEnquiry, productEnquiryLink } from "@/utils/priceOnEnquiry";
 import { brandUrl } from "@/utils/brandUrl";
+import { plainFeatures, specRows } from "@/utils/productSpecs";
 import { useMutation,
   useQuery,
   useQueryClient, } from "@tanstack/react-query";
@@ -277,17 +278,11 @@ function handleWishlist() {
     ),
   ];
 
+  // Specifications table rows (besides SKU and Brand), and the features not in it.
+  const specificationRows = specRows(product);
+  const featureList = plainFeatures(product, specificationRows);
   const hasSpecifications =
-    product &&
-    [
-      product.sku,
-      product.brand,
-      product.countryOfOrigin,
-      product.weight,
-      product.dimensions,
-      product.warranty,
-      product.maxUserWeight,
-    ].some(Boolean);
+    product && (Boolean(product.sku || (product.brand && product.brand !== "Unknown")) || specificationRows.length > 0);
 
   // Home / Cardio / Treadmills / Commercial Treadmill — from the category menu.
   const { bySlug: categoriesBySlug } = useCategoryTree();
@@ -864,20 +859,9 @@ function handleWishlist() {
             ) : null
           }
         />
-        <Specification
-          label="Country of Origin"
-          value={product.countryOfOrigin}
-        />
-        <Specification label="Weight" value={product.weight} />
-        <Specification
-          label="Dimensions"
-          value={product.dimensions}
-        />
-        <Specification
-          label="Maximum User Weight"
-          value={product.maxUserWeight}
-        />
-        <Specification label="Warranty" value={product.warranty} />
+        {specificationRows.map((row) => (
+          <Specification key={row.label} label={row.label} value={row.value} />
+        ))}
       </div>
     </div>
   </section>
@@ -889,7 +873,7 @@ function handleWishlist() {
 
 {Boolean(product.descriptionText ||
   product.descriptionHtml ||
-  product.features?.length ||
+  featureList.length ||
   product.highlights?.length) && (
   <section className="max-w-7xl mx-auto px-6 pb-8">
     <div className="bg-white rounded-3xl border border-gray-100 p-6 md:p-8">
@@ -957,7 +941,7 @@ function handleWishlist() {
         )}
 
         {/* Features */}
-        {product.features?.length > 0 && (
+        {featureList.length > 0 && (
           <div className="mt-7">
             <h3
               className="text-lg font-semibold"
@@ -967,7 +951,7 @@ function handleWishlist() {
             </h3>
 
             <ul className="mt-3 grid sm:grid-cols-2 gap-3">
-              {product.features.map((item, index) => (
+              {featureList.map((item, index) => (
                 <li key={index} className="flex gap-2 text-gray-600">
                   <Check
                     className="w-4 h-4 mt-1 flex-shrink-0"
