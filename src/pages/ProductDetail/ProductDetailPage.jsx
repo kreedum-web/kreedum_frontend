@@ -18,6 +18,7 @@ import {
   Heart,
   Share2,
   MessageCircle,
+  Printer,
   Zap,
 } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
@@ -29,6 +30,7 @@ import { productService } from "@/api";
 import { COLORS } from "@/config/theme";
 import ProductCard from "@/components/product/ProductCard";
 import ProductOptions from "@/components/product/ProductOptions";
+import ProductPrintSheet from "@/components/product/ProductPrintSheet";
 import { defaultSelection, findVariant, optionNames } from "@/utils/productOptions";
 import { normalizeProduct } from "@/adapters/product.adapter";
 import InnerPageHeader from "@/components/layout/InnerPageHeader";
@@ -402,6 +404,16 @@ function handleWishlist() {
 
   return (
     <main className="min-h-screen bg-[#F6F8FC]">
+    <ProductPrintSheet
+      product={product}
+      image={images[activeImage] || images[0]}
+      sku={sku}
+      price={{ isEnquiryOnly, sellingPrice, mrp, discount, maxPrice, showPriceRange }}
+      specificationRows={specificationRows}
+      featureList={featureList}
+      options={productOptions}
+      variants={hasOptions ? productVariants : []}
+    />
     <InnerPageHeader
      eyebrow="Kreedum Sports"
     title={product.name}
@@ -540,6 +552,17 @@ function handleWishlist() {
 >
   <Share2 className="h-5 w-5" />
 </button>
+
+  {/* Prints / saves as PDF only the product (ProductPrintSheet). */}
+  <button
+    type="button"
+    onClick={() => window.print()}
+    aria-label="Print or save as PDF"
+    title="Print or save as PDF"
+    className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-gray-200 bg-white transition hover:bg-gray-50"
+  >
+    <Printer className="h-5 w-5" />
+  </button>
 
   <button
     type="button"
