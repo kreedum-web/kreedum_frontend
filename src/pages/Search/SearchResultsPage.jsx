@@ -10,6 +10,8 @@ import InnerPageHeader from "@/components/layout/InnerPageHeader";
 import Dropdown from "@/components/common/Dropdown";
 import Pagination from "@/components/common/Pagination";
 import ProductFilters from "@/components/filters/ProductFilters";
+import ListPrint from "@/components/print/ListPrint";
+import { filterDetails } from "@/utils/print";
 import { activeFilterCount, listingFilterParams, readListingFilters, withListingFilters } from "@/utils/listingFilters";
 
 const LIMIT = 20;
@@ -172,6 +174,16 @@ export default function SearchResultsPage() {
                         }}
                       />
                     </div>
+                    <ListPrint
+                      title={`Search: "${query}"`}
+                      details={filterDetails({ filters: shownFilters, facets, sort, sortOptions: SORT_OPTIONS, defaultSort: "relevance" })}
+                      products={products}
+                      total={total}
+                      fetchPage={async ({ page: pageNumber, limit }) => {
+                        const result = await searchService.searchProducts({ q: query, page: pageNumber, limit, sort, ...filterParams });
+                        return normalizeProducts(result?.data?.products || []);
+                      }}
+                    />
                   </div>
                   </div>
                 </div>

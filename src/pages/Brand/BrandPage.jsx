@@ -8,6 +8,8 @@ import { SORT_OPTIONS } from "@/constants/productFilters";
 import InnerPageHeader from "@/components/layout/InnerPageHeader";
 import ProductCard from "@/components/product/ProductCard";
 import Dropdown from "@/components/common/Dropdown";
+import ListPrint from "@/components/print/ListPrint";
+import { filterDetails } from "@/utils/print";
 import Pagination from "@/components/common/Pagination";
 
 const LIMIT = 20;
@@ -215,6 +217,20 @@ export default function BrandPage() {
           <div className="flex items-center gap-2">
             <span className="hidden whitespace-nowrap text-[13px] text-gray-500 md:inline">Sort By</span>
             <Dropdown value={sort} options={SORT_OPTIONS} onChange={(value) => update({ sort: value })} />
+            <ListPrint
+              title={[
+                brand.name,
+                selectedDepartment?.name,
+                selectedDepartment?.children?.find((c) => c.slug === category)?.name,
+              ].filter(Boolean).join(" · ")}
+              details={filterDetails({ sort, sortOptions: SORT_OPTIONS, defaultSort: "latest" })}
+              products={products}
+              total={pagination.totalProducts}
+              fetchPage={async ({ page: pageNumber, limit }) => {
+                const response = await productService.getProducts({ ...params, page: pageNumber, limit });
+                return normalizeProducts(response?.data?.products || []);
+              }}
+            />
           </div>
         </div>
       </section>

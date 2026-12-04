@@ -11,6 +11,8 @@ import ProductCard from "@/components/product/ProductCard";
 import Dropdown from "@/components/common/Dropdown";
 import Pagination from "@/components/common/Pagination";
 import ProductFilters from "@/components/filters/ProductFilters";
+import ListPrint from "@/components/print/ListPrint";
+import { filterDetails } from "@/utils/print";
 import { activeFilterCount, listingFilterParams, readListingFilters, withListingFilters } from "@/utils/listingFilters";
 
 const LIMIT = 20;
@@ -231,6 +233,16 @@ export default function CategoryPage() {
               <div className="min-w-0 flex-1 md:flex-none">
                 <Dropdown value={sort} options={SORT_OPTIONS} onChange={(value) => setParam("sort", value)} />
               </div>
+              <ListPrint
+                title={category.name}
+                details={filterDetails({ filters, facets, sort, sortOptions: SORT_OPTIONS, defaultSort: "latest" })}
+                products={products}
+                total={pagination.totalProducts}
+                fetchPage={async ({ page: pageNumber, limit }) => {
+                  const response = await productService.getProducts({ ...params, facets: undefined, page: pageNumber, limit });
+                  return normalizeProducts(response?.data?.products || []);
+                }}
+              />
             </div>
           </div>
         </div>
